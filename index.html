@@ -1,0 +1,160 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#06101f;color:#fff}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mouryon Chemicals</title></head><body>
+<script>window.MORUYON_PACKED = false;</script>
+<meta name="description" content="Simulador de descarga de caminhão-tanque de ácido na Baia 02 da planta Mouryon.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.min.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+<canvas id="view" tabindex="-1"></canvas>
+
+<div id="fade"></div>
+<div id="abertura"><img src="assets/salmidev.webp" alt="SalmiDev apresenta"></div>
+<div id="aviso" role="alert"><div class="aviso-box"><p class="aviso-tag">Aviso</p><p class="aviso-txt">Este jogo contém cenas de violência, sangue e morte de personagens.</p></div></div>
+<div id="ui">
+  <section id="loading" class="screen">
+    <div class="loading-box">
+      <h1 class="brand"><span data-wordmark></span><b>CHEMICALS</b></h1>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <p class="pct">0%</p>
+      <p class="tip"></p>
+    </div>
+  </section>
+
+  <section id="menu" class="screen" hidden>
+    <div class="menu-plate">
+      <h1 class="marca">
+        <span><b data-wordmark></b><small>CHEMICALS</small></span>
+      </h1>
+      <p class="sub">Baia 02 · Ácidos · Turno A</p>
+      <label class="field">Seu nome
+        <input id="player-name" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Digite seu nome" aria-describedby="name-warn">
+        <span id="name-warn" role="alert" hidden><b></b><span></span><em></em></span>
+      </label>
+      <div class="quality" role="radiogroup" aria-label="Qualidade gráfica">
+        <span>Gráficos</span>
+        <button data-q="auto" role="radio" aria-checked="false" hidden>Auto</button>
+        <button data-q="alta" class="on" role="radio" aria-checked="true">Alta</button>
+        <button data-q="media" role="radio" aria-checked="false">Média</button>
+        <button data-q="baixa" role="radio" aria-checked="false" hidden>Baixa</button>
+      </div>
+      <div class="actions">
+        <button id="btn-new" class="btn primary">Novo jogo</button>
+        <button id="btn-quit" class="btn">Sair</button>
+        <p class="dica-iphone" hidden></p>
+      </div>
+      <p class="best" hidden>Melhor pontuação: <b></b></p>
+      <div class="vol"><label>Música <input id="vol-music" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+        <label>Efeitos <input id="vol-sfx" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+        <label>Sensibilidade <input id="sens-cam" type="range" min="0.5" max="2" step="0.05" value="1"></label></div>
+    </div>
+  </section>
+
+  <section id="bye" class="screen" hidden><h2>Obrigado por jogar!</h2><img class="bye-logo" src="assets/salmidev.webp" alt="SalmiDev"><p>Pode fechar esta aba.</p></section>
+
+  <section id="hud" hidden>
+    <div id="task-card">
+      <div class="tc-head"><span class="tc-stage"></span><span class="tc-count"></span></div>
+      <h2 class="tc-title"></h2>
+      <p class="tc-hint"></p>
+      <ol class="tc-steps"></ol>
+    </div>
+    <div id="clock">
+      <div class="clk-time">00:00</div>
+      <div class="clk-bar"><i></i></div>
+      <div class="clk-score"><span>Pontos</span><b>0</b><small>/100</small></div>
+    </div>
+    <div id="epi" aria-label="EPI"></div>
+    <div id="tank-gauge" hidden><span class="tg-name"></span><div class="tg-tube"><i></i><em class="tg-85"></em><em class="tg-95"></em></div><b class="tg-pct"></b></div>
+    <div id="prompt" hidden><kbd>E</kbd><span class="pr-text"></span><div class="pr-bar"><i></i></div></div>
+    <div id="alert" hidden></div>
+    <div id="subtitle" hidden><canvas width="96" height="96"></canvas><div><b class="who"></b><p class="line"></p></div></div>
+    <div id="choice" hidden><p class="ch-q"></p><ul></ul><small>W/S escolhe · E confirma</small></div>
+    <div id="doc" hidden></div>
+    <div id="vignette"></div>
+    <div id="caption" hidden></div>
+    <button id="intro-skip" class="btn" hidden>Pular</button>
+  </section>
+
+  <section id="gameover" class="screen" hidden>
+    <div class="go-box">
+      <h2 class="go-title">GAME OVER</h2>
+      <p class="go-dead" hidden>VOCÊ MORREU</p>
+      <p class="go-reason"></p>
+      <div class="go-boss"><canvas width="120" height="120"></canvas><div class="go-text"><span class="who"></span><blockquote></blockquote></div></div>
+      <button class="btn primary go-retry">Tentar de novo <kbd>E</kbd></button>
+    </div>
+  </section>
+  <section id="pause" class="screen" hidden>
+    <div class="menu-plate small pause-plate"><div class="hazard"></div><h2>Pausado</h2>
+      <div class="actions">
+        <button class="btn primary" id="btn-resume">Continuar</button>
+        <button class="btn" id="btn-howto" aria-expanded="false">Como jogar</button>
+        <button class="btn" id="btn-menu">Voltar ao menu</button>
+      </div>
+      <div class="howto" hidden></div>
+      <div class="vol"><label>Música <input id="vol-music-p" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+        <label>Efeitos <input id="vol-sfx-p" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+        <label>Sensibilidade <input id="sens-cam-p" type="range" min="0.5" max="2" step="0.05" value="1"></label></div>
+      <p class="sub">Clique na tela pra voltar a controlar a câmera.</p></div>
+  </section>
+  <section id="tutorial" hidden>
+    <div class="tut-panel"></div>
+    <div class="tut-bar"><span class="tut-step">1/8</span><p class="tut-cap"></p><button id="tut-skip" class="btn">Pular</button></div>
+  </section>
+  <button id="match-menu" type="button" aria-label="Menu" hidden><span></span><span></span><span></span></button>
+  <section id="report" class="screen" hidden>
+    <div class="sheet report-sheet">
+      <header><h2>Relatório HSE</h2><p class="rp-meta"></p></header>
+      <div class="rp-scroll"><table><thead><tr><th>#</th><th>Tarefa</th><th>Tempo</th><th>Erros</th><th>Pontos</th></tr></thead><tbody></tbody></table></div>
+      <footer><p class="rp-deaths"></p><p class="rp-total"></p><button class="btn primary">Continuar</button></footer>
+    </div>
+  </section>
+  <section id="board" class="screen" hidden>
+    <div class="board-wrap"><div class="board-frame"></div><button class="btn primary">Continuar</button></div>
+  </section>
+  <section id="boss" class="screen" hidden>
+    <div class="go-box">
+      <div class="go-boss"><canvas width="120" height="120"></canvas><blockquote></blockquote></div>
+      <button class="btn primary">Continuar</button>
+    </div>
+  </section>
+  <section id="note" class="screen" hidden>
+    <div class="note-wrap">
+      <article class="note-paper">
+        <header class="note-head"><span class="note-brand" data-wordmark></span><span class="note-dept">Diretoria Industrial · Planta Mouryon</span><span class="note-date"></span></header>
+        <h2 class="note-title"></h2>
+        <p class="note-text"></p>
+        <div class="note-sign">
+          <span class="sign-name">Amós Rossi</span>
+          <svg viewBox="0 0 260 22" aria-hidden="true"><path d="M14 17C70 9 160 6 250 3C205 9 150 15 112 20"/></svg>
+          <b>Amós Rossi</b><small>Diretor Industrial</small>
+        </div>
+        <div class="note-stamp">EM ANÁLISE</div>
+      </article>
+      <p class="note-score"></p>
+      <button class="btn primary">Continuar</button>
+    </div>
+  </section>
+  <section id="credits" class="screen" hidden><div class="roll"></div><div class="extra" hidden></div><button class="btn">Voltar ao menu</button></section>
+  <section id="nowebgl" class="screen" hidden>
+    <div class="menu-plate small"><h2>Seu navegador não abriu o 3D</h2>
+      <p>O jogo precisa de WebGL 2. Atualize o navegador (Chrome, Edge ou Firefox recentes) e ative a aceleração de hardware nas configurações.</p></div>
+  </section>
+</div>
+
+<script>
+if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
+  var carregando = document.getElementById('loading');
+  if (carregando) carregando.hidden = true;
+  var tela = document.getElementById('nowebgl');
+  tela.getElementsByTagName('h2')[0].textContent = 'Seu navegador é antigo demais para o jogo';
+  tela.getElementsByTagName('p')[0].textContent = 'Atualize o iPhone (iOS 16.4 ou mais novo) ou o navegador (Chrome, Edge, Firefox ou Safari recentes).';
+  tela.hidden = false;
+}
+</script>
+<script type="module" src="src/main.js"></script>
+
+</body></html>
